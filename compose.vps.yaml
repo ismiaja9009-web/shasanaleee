@@ -1,0 +1,13 @@
+services:
+  app:
+    ports: !override
+      - "18829:3000"
+    environment:
+      ORIGIN: http://103.196.116.181:18829
+  db:
+    ports: !reset []
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.27.50.0/24

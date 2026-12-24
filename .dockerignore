@@ -1,0 +1,6 @@
+node_modules
+.svelte-kit
+.env
+.git
+npm-debug.log
+*.xlsx

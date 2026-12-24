@@ -1,0 +1,39 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    volumes:
+      - './DATA MASTER JUDUL ALL 2011-2026.xlsx:/imports/master.xlsx:ro'
+      - './PENGAJUAN JUDUL SIAKAD 2011-2026.xlsx:/imports/submission.xlsx:ro'
+    ports:
+      - 3000:3000
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgres://root:mysecretpassword@db:5432/local
+      ORIGIN: ${APP_ORIGIN:-http://localhost:3000}
+      HOST: 0.0.0.0
+      PORT: 3000
+      BODY_SIZE_LIMIT: 20971520
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: pgvector/pgvector:pg17
+    restart: always
+    ports:
+      - 5432:5432
+    environment:
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: mysecretpassword
+      POSTGRES_DB: local
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U root -d local']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+volumes:
+  pgdata:
